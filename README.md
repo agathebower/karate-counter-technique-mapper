@@ -22,8 +22,6 @@ services:
     build: https://github.com/agathebower/karate-counter-technique-mapper.git#main
     restart: unless-stopped
     read_only: true
-    tmpfs:
-      - /tmp
     cap_drop:
       - ALL
     security_opt:
@@ -35,11 +33,14 @@ Hat Caddy in der Compose-Datei eigene `networks`, braucht `konter-finder` dassel
 Im Caddyfile, mit der eigenen Domain:
 
 ```
-konter.example.com {
+https://konter.example.com {
     encode zstd gzip
+    header Strict-Transport-Security "max-age=31536000"
     reverse_proxy konter-finder:8080
 }
 ```
+
+Caddy holt und erneuert das Zertifikat, beendet HTTPS und leitet HTTP auf HTTPS um. Zum Container geht es im internen Docker-Netz über HTTP weiter, deshalb steht bei `reverse_proxy` kein `https://`. Caddy muss dafür von außen über Port 80 und 443 erreichbar sein, und die Domain muss auf den Server zeigen.
 
 Starten und Caddy neu laden (der Dienst heißt hier `caddy`):
 
@@ -59,4 +60,11 @@ docker compose up -d konter-finder
 
 - `site/index.html`: die ganze App. Angriffe und Konter stehen in den Listen `A` (Angriffe), `T` (Techniken) und `B` (Gürtel).
 - `site/fonts/`: Zen Kaku Gothic New, lokal ausgeliefert, Lizenz liegt bei.
-- `nginx.conf`, `Dockerfile`: Auslieferung auf Port 8080 ohne Root-Rechte.
+- `Dockerfile`, `sws.toml`: Auslieferung mit [Static Web Server](https://static-web-server.net) auf Port 8080.
+
+## Sicherheit
+
+- Das Image enthält nur den Webserver und die Seite, keine Shell und keinen Paketmanager.
+- Der Container läuft ohne Root-Rechte, ohne Linux-Capabilities und mit schreibgeschütztem Dateisystem.
+- Die Content Security Policy verbietet der Seite, Daten von fremden Servern zu laden oder dorthin zu senden.
+- Die Version ist samt Digest festgelegt. Updates des Webservers kommen deshalb nicht von selbst: Dafür Version und Digest im `Dockerfile` anheben.

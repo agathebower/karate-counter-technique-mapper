@@ -1,0 +1,26 @@
+# Nur HTTP im internen Docker-Netz. Zertifikate und HTTPS übernimmt Caddy.
+[general]
+host = "0.0.0.0"
+port = 8080
+root = "/public"
+log-level = "warn"
+directory-listing = false
+ignore-hidden-files = true
+disable-symlinks = true
+# Komprimierung und HSTS macht Caddy.
+compression = false
+security-headers = false
+cache-control-headers = false
+
+[advanced]
+
+[[advanced.headers]]
+source = "**"
+[advanced.headers.headers]
+# Browser fragen bei jedem Aufruf nach, ob es eine neue Version gibt.
+Cache-Control = "no-cache"
+Content-Security-Policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+Referrer-Policy = "no-referrer"
+X-Content-Type-Options = "nosniff"
+X-Frame-Options = "DENY"

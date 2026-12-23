@@ -10,7 +10,7 @@ Die Gürtelzuordnung folgt dem [Shotokan-Prüfungsprogramm (Mai 2024)](https://w
 docker compose up --build
 ```
 
-Danach läuft die Seite auf http://localhost:8080.
+Danach läuft die Seite auf http://localhost:9090.
 
 ## Hinter Caddy betreiben
 
@@ -18,7 +18,7 @@ Diesen Dienst in die vorhandene Compose-Datei neben Caddy eintragen. Ein `ports`
 
 ```yaml
 services:
-  konter-finder:
+  kctm:
     build: https://github.com/agathebower/karate-counter-technique-mapper.git#main
     restart: unless-stopped
     read_only: true
@@ -28,7 +28,21 @@ services:
       - no-new-privileges:true
 ```
 
-Hat Caddy in der Compose-Datei eigene `networks`, braucht `konter-finder` dasselbe Netz.
+`build` kann auch auf einen lokalen Klon zeigen, zum Beispiel `build: ./karate-counter-technique-mapper`. `build: .` funktioniert nur, wenn die Compose-Datei im selben Ordner wie das `Dockerfile` liegt.
+
+Caddy findet `kctm` nur, wenn beide im selben Docker-Netz sind. In einer gemeinsamen Compose-Datei ohne eigene `networks` ist das automatisch so. Läuft Caddy in einem anderen Compose-Projekt, bekommt `kctm` zusätzlich dessen Netz (den Namen zeigt `docker network ls`):
+
+```yaml
+services:
+  kctm:
+    networks:
+      - caddy
+
+networks:
+  caddy:
+    external: true
+    name: caddy_default
+```
 
 Im Caddyfile, mit der eigenen Domain:
 
@@ -36,7 +50,7 @@ Im Caddyfile, mit der eigenen Domain:
 https://konter.example.com {
     encode zstd gzip
     header Strict-Transport-Security "max-age=31536000"
-    reverse_proxy konter-finder:8080
+    reverse_proxy kctm:9090
 }
 ```
 
@@ -45,22 +59,22 @@ Caddy holt und erneuert das Zertifikat, beendet HTTPS und leitet HTTP auf HTTPS 
 Starten und Caddy neu laden (der Dienst heißt hier `caddy`):
 
 ```sh
-docker compose up -d --build konter-finder
+docker compose up -d --build kctm
 docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 ```
 
 ## Aktualisieren
 
 ```sh
-docker compose build --pull --no-cache konter-finder
-docker compose up -d konter-finder
+docker compose build --pull --no-cache kctm
+docker compose up -d kctm
 ```
 
 ## Aufbau
 
 - `site/index.html`: die ganze App. Angriffe und Konter stehen in den Listen `A` (Angriffe), `T` (Techniken) und `B` (Gürtel).
 - `site/fonts/`: Zen Kaku Gothic New, lokal ausgeliefert, Lizenz liegt bei.
-- `Dockerfile`, `sws.toml`: Auslieferung mit [Static Web Server](https://static-web-server.net) auf Port 8080.
+- `Dockerfile`, `sws.toml`: Auslieferung mit [Static Web Server](https://static-web-server.net) auf Port 9090.
 
 ## Sicherheit
 

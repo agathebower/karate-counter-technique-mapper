@@ -1,4 +1,4 @@
-# Zum lokalen Ausprobieren: docker compose up --build, dann http://localhost:8080
+# Zum lokalen Ausprobieren: docker compose up --build, dann http://localhost:9090
 services:
   kctm:
     build: .

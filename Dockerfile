@@ -7,6 +7,6 @@ COPY sws.toml /sws.toml
 COPY site/ /public/
 
 USER 65532:65532
-EXPOSE 9090
+EXPOSE 9091
 
 CMD ["--config-file", "/sws.toml"]

@@ -13,4 +13,4 @@ services:
       - no-new-privileges:true
     ports:
       # Nur auf dem Server selbst erreichbar, nach außen geht es über Caddy.
-      - "127.0.0.1:9090:9090"
+      - "127.0.0.1:9091:9091"

@@ -1,5 +1,5 @@
 # Zum lokalen Ausprobieren:
-# docker compose -f compose.local.yaml up --build, dann http://localhost:9090
+# docker compose -f compose.local.yaml up --build, dann http://localhost:9091
 services:
   kctm:
     build: .
@@ -9,4 +9,4 @@ services:
     security_opt:
       - no-new-privileges:true
     ports:
-      - "127.0.0.1:9090:9090"
+      - "127.0.0.1:9091:9091"

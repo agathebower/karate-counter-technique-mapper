@@ -10,11 +10,11 @@ Die Gürtelzuordnung folgt dem [Shotokan-Prüfungsprogramm (Mai 2024)](https://w
 docker compose -f compose.local.yaml up --build
 ```
 
-Danach läuft die Seite auf http://localhost:9090. Gebaut wird aus dem eigenen Ordner, lokale Änderungen sind also sofort dabei.
+Danach läuft die Seite auf http://localhost:9091. Gebaut wird aus dem eigenen Ordner, lokale Änderungen sind also sofort dabei.
 
 ## Hinter Caddy betreiben
 
-`compose.yaml` ist für einen Server gedacht, auf dem Caddy direkt installiert ist, also nicht in Docker läuft. Sie baut aus dem GitHub-Repo und öffnet Port 9090 nur auf `127.0.0.1`. Von außen ist der Container damit nur über Caddy erreichbar. Zum Betrieb reicht diese eine Datei, ein Klon des Repos ist nicht nötig.
+`compose.yaml` ist für einen Server gedacht, auf dem Caddy direkt installiert ist, also nicht in Docker läuft. Sie baut aus dem GitHub-Repo und öffnet Port 9091 nur auf `127.0.0.1`. Von außen ist der Container damit nur über Caddy erreichbar. Zum Betrieb reicht diese eine Datei, ein Klon des Repos ist nicht nötig.
 
 Im Caddyfile, mit der eigenen Domain:
 
@@ -22,7 +22,7 @@ Im Caddyfile, mit der eigenen Domain:
 https://konter.example.com {
     encode zstd gzip
     header Strict-Transport-Security "max-age=31536000"
-    reverse_proxy 127.0.0.1:9090
+    reverse_proxy 127.0.0.1:9091
 }
 ```
 
@@ -41,7 +41,7 @@ sudo caddy validate --config /etc/caddy/Caddyfile
 sudo systemctl reload caddy
 ```
 
-Läuft Caddy stattdessen selbst in einem Container, entfällt `ports`. Dann brauchen beide Container ein gemeinsames Docker-Netz, und im Caddyfile steht `reverse_proxy kctm:9090`.
+Läuft Caddy stattdessen selbst in einem Container, entfällt `ports`. Dann brauchen beide Container ein gemeinsames Docker-Netz, und im Caddyfile steht `reverse_proxy kctm:9091`.
 
 ## Aktualisieren
 
@@ -53,7 +53,7 @@ docker compose up -d
 
 - `site/index.html`: die ganze App. Angriffe und Konter stehen in den Listen `A` (Angriffe), `T` (Techniken) und `B` (Gürtel).
 - `site/fonts/`: Zen Kaku Gothic New, lokal ausgeliefert, Lizenz liegt bei.
-- `Dockerfile`, `sws.toml`: Auslieferung mit [Static Web Server](https://static-web-server.net) auf Port 9090.
+- `Dockerfile`, `sws.toml`: Auslieferung mit [Static Web Server](https://static-web-server.net) auf Port 9091.
 
 ## Sicherheit
 

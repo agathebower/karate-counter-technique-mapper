@@ -1,7 +1,7 @@
 # Nur HTTP im internen Docker-Netz. Zertifikate und HTTPS übernimmt Caddy.
 [general]
 host = "0.0.0.0"
-port = 8080
+port = 9090
 root = "/public"
 log-level = "warn"
 directory-listing = false

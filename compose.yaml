@@ -1,12 +1,18 @@
-# Zum lokalen Ausprobieren: docker compose up --build, dann http://localhost:9090
+# Für den Server, hinter Caddy. Zum lokalen Ausprobieren: compose.local.yaml
 services:
   kctm:
-    build: .
+    build: https://github.com/agathebower/karate-counter-technique-mapper.git#main
     restart: unless-stopped
     read_only: true
     cap_drop:
       - ALL
     security_opt:
       - no-new-privileges:true
-    ports:
-      - "127.0.0.1:9090:9090"
+    networks:
+      - caddy
+
+networks:
+  # Das vorhandene Docker-Netz, in dem Caddy läuft (siehe docker network ls).
+  caddy:
+    external: true
+    name: ${CADDY_NETWORK:-caddy_default}

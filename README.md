@@ -2,47 +2,27 @@
 
 Angriff eingeben, passende Shotokan-Konter sehen: gruppiert nach Gürtelfarbe, sortiert nach dem kürzesten Weg zum Abschluss. Eine statische Seite ohne Build-Schritt und ohne externe Dienste.
 
-Die Gürtelzuordnung folgt dem [Shotokan-Prüfungsprogramm (Mai 2024)](https://www.karate-hamburg.de/assets/downloads/w7e4a1412070e000d259ebc16ced1ee4/2024-05-13-shotokan.pdf). Die Kombinationen sind Vorschläge und kein Prüfungsstoff.
+Die Gürtelzuordnung folgt dem [Shotokan-Prüfungsprogramm (Mai 2024)](https://www.karate-hamburg.de/assets/downloads/w7e4a1412070e000d259ebc16ced1ee4/2024-05-13-shotokan.pdf). Abweichend davon heißt der Gürtel für den 5. und 4. Kyu hier Violettgurt statt Blaugurt. Die Kombinationen sind Vorschläge und kein Prüfungsstoff.
 
 ## Lokal starten
 
 ```sh
-docker compose up --build
+docker compose -f compose.local.yaml up --build
 ```
 
-Danach läuft die Seite auf http://localhost:9090.
+Danach läuft die Seite auf http://localhost:9090. Gebaut wird aus dem eigenen Ordner, lokale Änderungen sind also sofort dabei.
 
 ## Hinter Caddy betreiben
 
-Diesen Dienst in die vorhandene Compose-Datei neben Caddy eintragen. Ein `ports`-Eintrag ist nicht nötig, Caddy erreicht den Container über das gemeinsame Docker-Netz.
+`compose.yaml` ist für den Server gedacht. Sie baut direkt aus dem GitHub-Repo, veröffentlicht keinen Port und hängt den Container in das Docker-Netz von Caddy.
 
-```yaml
-services:
-  kctm:
-    build: https://github.com/agathebower/karate-counter-technique-mapper.git#main
-    restart: unless-stopped
-    read_only: true
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
+Den Namen dieses Netzes zeigt `docker network ls`. Heißt es nicht `caddy_default`, kommt der richtige Name in eine Datei `.env` neben `compose.yaml`:
+
+```
+CADDY_NETWORK=mein_netz
 ```
 
-`build` kann auch auf einen lokalen Klon zeigen, zum Beispiel `build: ./karate-counter-technique-mapper`. `build: .` funktioniert nur, wenn die Compose-Datei im selben Ordner wie das `Dockerfile` liegt.
-
-Caddy findet `kctm` nur, wenn beide im selben Docker-Netz sind. In einer gemeinsamen Compose-Datei ohne eigene `networks` ist das automatisch so. Läuft Caddy in einem anderen Compose-Projekt, bekommt `kctm` zusätzlich dessen Netz (den Namen zeigt `docker network ls`):
-
-```yaml
-services:
-  kctm:
-    networks:
-      - caddy
-
-networks:
-  caddy:
-    external: true
-    name: caddy_default
-```
+Wer alles in einer Compose-Datei haben will, kopiert nur den Dienst `kctm` ohne `networks` neben Caddy.
 
 Im Caddyfile, mit der eigenen Domain:
 
@@ -56,10 +36,15 @@ https://konter.example.com {
 
 Caddy holt und erneuert das Zertifikat, beendet HTTPS und leitet HTTP auf HTTPS um. Zum Container geht es im internen Docker-Netz über HTTP weiter, deshalb steht bei `reverse_proxy` kein `https://`. Caddy muss dafür von außen über Port 80 und 443 erreichbar sein, und die Domain muss auf den Server zeigen.
 
-Starten und Caddy neu laden (der Dienst heißt hier `caddy`):
+Container starten:
 
 ```sh
-docker compose up -d --build kctm
+docker compose up -d --build
+```
+
+Danach Caddy neu laden, im Ordner des Caddy-Setups (der Dienst heißt hier `caddy`):
+
+```sh
 docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
 ```
 

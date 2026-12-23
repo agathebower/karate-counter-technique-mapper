@@ -1,4 +1,5 @@
 .git
 .gitignore
+.env
 README.md
-compose.yaml
+compose*.yaml

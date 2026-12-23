@@ -1,0 +1,12 @@
+# Zum lokalen Ausprobieren:
+# docker compose -f compose.local.yaml up --build, dann http://localhost:9090
+services:
+  kctm:
+    build: .
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:9090:9090"

@@ -14,15 +14,7 @@ Danach läuft die Seite auf http://localhost:9090. Gebaut wird aus dem eigenen O
 
 ## Hinter Caddy betreiben
 
-`compose.yaml` ist für den Server gedacht. Sie baut direkt aus dem GitHub-Repo, veröffentlicht keinen Port und hängt den Container in das Docker-Netz von Caddy.
-
-Den Namen dieses Netzes zeigt `docker network ls`. Heißt es nicht `caddy_default`, kommt der richtige Name in eine Datei `.env` neben `compose.yaml`:
-
-```
-CADDY_NETWORK=mein_netz
-```
-
-Wer alles in einer Compose-Datei haben will, kopiert nur den Dienst `kctm` ohne `networks` neben Caddy.
+`compose.yaml` ist für einen Server gedacht, auf dem Caddy direkt installiert ist, also nicht in Docker läuft. Sie baut aus dem GitHub-Repo und öffnet Port 9090 nur auf `127.0.0.1`. Von außen ist der Container damit nur über Caddy erreichbar. Zum Betrieb reicht diese eine Datei, ein Klon des Repos ist nicht nötig.
 
 Im Caddyfile, mit der eigenen Domain:
 
@@ -30,29 +22,31 @@ Im Caddyfile, mit der eigenen Domain:
 https://konter.example.com {
     encode zstd gzip
     header Strict-Transport-Security "max-age=31536000"
-    reverse_proxy kctm:9090
+    reverse_proxy 127.0.0.1:9090
 }
 ```
 
-Caddy holt und erneuert das Zertifikat, beendet HTTPS und leitet HTTP auf HTTPS um. Zum Container geht es im internen Docker-Netz über HTTP weiter, deshalb steht bei `reverse_proxy` kein `https://`. Caddy muss dafür von außen über Port 80 und 443 erreichbar sein, und die Domain muss auf den Server zeigen.
+Caddy holt und erneuert das Zertifikat, beendet HTTPS und leitet HTTP auf HTTPS um. Zum Container geht es auf dem Server selbst über HTTP weiter, deshalb steht bei `reverse_proxy` kein `https://`. Caddy muss dafür von außen über Port 80 und 443 erreichbar sein, und die Domain muss auf den Server zeigen.
 
 Container starten:
 
 ```sh
-docker compose up -d --build
+docker compose up -d
 ```
 
-Danach Caddy neu laden, im Ordner des Caddy-Setups (der Dienst heißt hier `caddy`):
+Danach das Caddyfile prüfen und Caddy neu laden:
 
 ```sh
-docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
 ```
+
+Läuft Caddy stattdessen selbst in einem Container, entfällt `ports`. Dann brauchen beide Container ein gemeinsames Docker-Netz, und im Caddyfile steht `reverse_proxy kctm:9090`.
 
 ## Aktualisieren
 
 ```sh
-docker compose build --pull --no-cache kctm
-docker compose up -d kctm
+docker compose up -d
 ```
 
 ## Aufbau

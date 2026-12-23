@@ -1,4 +1,4 @@
-# Nur HTTP im internen Docker-Netz. Zertifikate und HTTPS übernimmt Caddy.
+# Nur HTTP, erreichbar für Caddy. Zertifikate und HTTPS übernimmt Caddy.
 [general]
 host = "0.0.0.0"
 port = 9090

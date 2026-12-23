@@ -1,6 +1,6 @@
 # Zum lokalen Ausprobieren: docker compose up --build, dann http://localhost:8080
 services:
-  konter-finder:
+  kctm:
     build: .
     restart: unless-stopped
     read_only: true

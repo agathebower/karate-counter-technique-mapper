@@ -44,7 +44,7 @@ article{padding-block:16px;border-bottom:1px solid var(--line)}
 article ol{font-weight:900;font-size:19px;line-height:1.3}
 article p{margin-top:6px}
 .meta{color:var(--soft);font-size:14px;font-weight:700}
-.none{color:var(--soft);padding-block:18px}
+.info{color:var(--soft);padding-block:16px 2px}.info:not(:has(+section)){padding-bottom:18px}
 footer{border-top:3px solid var(--ink);padding-block:22px 40px}
 footer p{max-width:68ch;margin-bottom:10px}
 a{color:inherit}
@@ -63,7 +63,7 @@ a{color:inherit}
 </main>
 <footer>
 <p><b>So ist sortiert.</b> Ein Takt ist eine Aktion. Je weniger Takte bis zum Abschluss, desto weiter oben. Was mit + verbunden ist, passiert gleichzeitig. Deai heißt: in den Ansatz des Angriffs hinein treffen, statt erst zu blocken. Bei gleicher Taktzahl entscheidet meine eigene Reihenfolge.</p>
-<p><b>So sind die Gürtel zugeordnet.</b> Ein Konter steht beim Gürtel seiner schwierigsten Technik. Grundlage ist das <a href="https://www.karate-hamburg.de/assets/downloads/w7e4a1412070e000d259ebc16ced1ee4/2024-05-13-shotokan.pdf">Shotokan-Prüfungsprogramm (Stand Mai 2024)</a>. Der 5. und 4. Kyu steht dort als Blaugurt, hier als Violettgurt. Techniken mit * stehen dort nicht oder nur in Katas, ihre Einordnung ist meine Einschätzung. Die Kombinationen sind Vorschläge und kein Prüfungsstoff. Lass sie von deinem Trainer prüfen.</p>
+<p><b>So sind die Gürtel zugeordnet.</b> Jeder Konter steht bei dem Gürtel, ab dem du alle Techniken darin gelernt hast. Ein Beispiel: Gedan-Barai lernst du als Weißgurt, Gyaku-Zuki erst als Gelbgurt. Der Konter aus beiden steht deshalb beim Gelbgurt. Kommt bei einem Gürtel nichts Neues dazu, siehst du dort die Konter der vorherigen Gürtel. Grundlage ist das <a href="https://www.karate-hamburg.de/assets/downloads/w7e4a1412070e000d259ebc16ced1ee4/2024-05-13-shotokan.pdf">Shotokan-Prüfungsprogramm (Stand Mai 2024)</a>. Der 5. und 4. Kyu steht dort als Blaugurt, hier als Violettgurt. Techniken mit * stehen dort nicht oder nur in Katas, ihre Einordnung ist meine Einschätzung. Die Kombinationen sind Vorschläge und kein Prüfungsstoff. Lass sie von deinem Trainer prüfen.</p>
 <p><b>Beim Üben.</b> Nur mit Partner und kontrolliert: Treffer zum Kopf abstoppen, Feger und Würfe nur auf der Matte und wenn der Partner fallen kann.</p>
 </footer>
 <script>
@@ -253,7 +253,10 @@ function draw(){
  const a=A.find(x=>x.id==st.a),so=a.c.filter(c=>c.b<=st.b).sort((x,y)=>x.t.length-y.t.length||x.i-y.i),z=so[0];
  $("gurt").value=st.b;
  $("kopf").innerHTML=`<h2>${a.n}</h2><p>${a.d}</p><div class="best">`+(z?`<h3>Kürzester Weg: ${takt(z)}, ab ${B[z.b][0]}</h3>${ol(z)}<p>${z.h}</p>`:`<p>Mit ${B[st.b][0]}-Techniken gibt es hier keinen passenden Konter. Sicherer ist: Abstand halten und decken.</p>`)+"</div>";
- $("liste").innerHTML=B.map((b,i)=>{const l=so.filter(c=>c.b==i);return l.length?`<h2 class="belt in" style="background-color:${b[2]};color:${b[3]}">${b[0]} <small>${b[1]}</small></h2><section class="list">${l.map(c=>`<article>${ol(c)}<p>${c.h}</p><p class="meta">${takt(c)}, ${c.e}</p></article>`).join("")}</section>`:""}).join("");
+ $("liste").innerHTML=z?B.slice(0,st.b+1).map((b,i)=>{
+  const neu=so.filter(c=>c.b==i),l=neu.length?neu:so.filter(c=>c.b<i);
+  const info=neu.length?"":l.length?"Hier kommt nichts Neues dazu. Diese Konter kennst du schon von den vorherigen Gürteln:":`Hier gibt es noch keinen passenden Konter. Der erste kommt mit dem ${B[Math.min(...a.c.map(c=>c.b))][0]}.`;
+  return `<h2 class="belt in" style="background-color:${b[2]};color:${b[3]}">${b[0]} <small>${b[1]}</small></h2>`+(info&&`<p class="info in">${info}</p>`)+(l.length?`<section class="list">${l.map(c=>`<article>${ol(c)}<p>${c.h}</p><p class="meta">${takt(c)}, ${c.e}${neu.length?"":`, ab ${B[c.b][0]}`}</p></article>`).join("")}</section>`:"")}).join(""):"";
  document.querySelectorAll(".row button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.a==st.a));
  try{localStorage.konter=JSON.stringify(st)}catch{}
 }

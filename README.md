@@ -51,7 +51,7 @@ docker compose up -d
 
 ## Aufbau
 
-- `site/index.html`: die ganze App. Angriffe und Konter stehen in den Listen `A` (Angriffe), `T` (Techniken) und `B` (Gürtel).
+- `site/index.html`: die ganze App. Die Daten stehen in den Listen `A` (Angriffe mit ihren Kontern), `T` (Kontertechniken mit Gürtel, Herkunft und Beschreibung) und `B` (Gürtel). In einem Konter trennt ein Leerzeichen die Takte, `+` verbindet Gleichzeitiges, und `:j`, `:c` oder `:g` steht für jodan, chudan oder gedan.
 - `site/fonts/`: Zen Kaku Gothic New, lokal ausgeliefert, Lizenz liegt bei.
 - `Dockerfile`, `sws.toml`: Auslieferung mit [Static Web Server](https://static-web-server.net) auf Port 9091.
 

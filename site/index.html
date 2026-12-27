@@ -22,9 +22,15 @@ input::placeholder{color:#6b6666}
 button{cursor:pointer;padding:0 14px}
 :focus-visible{outline:3px solid #161616;outline-offset:2px;box-shadow:0 0 0 2px #fff}
 #zufall{background:#161616;color:#fff;font-weight:700}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:12px;border-bottom:2px solid #ffffff59}
+.tabs button{background:none;color:#fff;font-weight:700;padding:0 4px;border-radius:4px 4px 0 0;box-shadow:none}
+.tabs button[aria-pressed=true]{box-shadow:inset 0 -4px #fff;font-weight:900}
 .row{display:flex;gap:8px;overflow-x:auto;margin:10px -16px 0;padding:3px 16px;scrollbar-width:none}
 .row button{flex:none;background:#0000002e;color:#fff;font-weight:700}
 .row button[aria-pressed=true]{background:#fff;color:#161616}
+@media(min-width:700px){.row{flex-wrap:wrap}}
+.t{min-height:0;padding:0;background:none;color:inherit;font:inherit;text-align:start;text-decoration:underline dotted 2px;text-decoration-color:var(--soft);text-underline-offset:.2em}
+.t:hover{text-decoration-style:solid}
 #msg{margin-top:10px;font-weight:700}#msg:empty{display:none}
 .top{padding-block:26px 30px}
 .top h2{font-size:clamp(34px,9vw,52px);font-weight:900;line-height:1.05;text-wrap:balance}
@@ -45,6 +51,19 @@ article ol{font-weight:900;font-size:19px;line-height:1.3}
 article p{margin-top:6px}
 .meta{color:var(--soft);font-size:14px;font-weight:700}
 .info{color:var(--soft);padding-block:16px 2px}.info:not(:has(+section)){padding-bottom:18px}
+details{border-top:3px solid var(--ink);padding-block:8px}
+summary{font-weight:900;font-size:20px;padding-block:12px;cursor:pointer}
+.nur{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700}
+.nur input{flex:none;width:22px;height:22px;min-height:0;accent-color:var(--mat)}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 36px}
+dl div{padding-block:14px;border-bottom:1px solid var(--line)}
+dt{font-weight:900;font-size:18px}dd{margin:2px 0 0}
+.g{display:inline-block;width:26px;height:11px;border:1px solid var(--soft);border-radius:2px;margin-inline-end:8px}
+dialog{width:min(100% - 32px,440px);border:0;border-radius:6px;padding:22px;background:var(--bg);color:var(--ink);box-shadow:0 8px 40px #0009}
+dialog::backdrop{background:#0009}
+dialog h2{font-size:28px;font-weight:900;line-height:1.1}
+dialog p{margin-top:10px}
+dialog button{margin-top:18px;background:var(--mat);color:#fff;font-weight:700;width:100%}
 footer{border-top:3px solid var(--ink);padding-block:22px 40px}
 footer p{max-width:68ch;margin-bottom:10px}
 a{color:inherit}
@@ -52,42 +71,85 @@ a{color:inherit}
 <header>
 <h1>Karate Konter-Finder</h1>
 <div class="find"><input id="suche" type="search" autocomplete="off" placeholder="Angriff, z. B. Mae-Geri" aria-label="Angriff suchen"><button id="zufall" type="button">Zufall</button></div>
-<div class="row" id="arm" aria-label="Angriffe mit Hand und Arm"></div>
-<div class="row" id="bein" aria-label="Angriffe mit dem Bein"></div>
+<div class="tabs" id="tabs" role="group" aria-label="Art des Angriffs"></div>
+<div class="row" id="chips" role="group" aria-label="Angriffe"></div>
 <p id="msg" role="status"></p>
 </header>
 <main>
 <section class="top" id="kopf"></section>
 <section class="tool"><label for="gurt">Konter zeigen bis</label><select id="gurt"></select></section>
 <div id="liste"></div>
+<details class="in" id="lexikon">
+<summary id="lexTitel">Alle Kontertechniken</summary>
+<label class="nur" for="nurStern"><input type="checkbox" id="nurStern">Nur Techniken mit *</label>
+<dl id="lex"></dl>
+</details>
 </main>
+<dialog id="info" aria-labelledby="infoName"><h2 id="infoName"></h2><p class="meta" id="infoGurt"></p><p id="infoText"></p><form method="dialog"><button>Schließen</button></form></dialog>
 <footer>
-<p><b>So ist sortiert.</b> Ein Takt ist eine Aktion. Je weniger Takte bis zum Abschluss, desto weiter oben. Was mit + verbunden ist, passiert gleichzeitig. Deai heißt: in den Ansatz des Angriffs hinein treffen, statt erst zu blocken. Bei gleicher Taktzahl entscheidet meine eigene Reihenfolge.</p>
-<p><b>So sind die Gürtel zugeordnet.</b> Jeder Konter steht bei dem Gürtel, ab dem du alle Techniken darin gelernt hast. Ein Beispiel: Gedan-Barai lernst du als Weißgurt, Gyaku-Zuki erst als Gelbgurt. Der Konter aus beiden steht deshalb beim Gelbgurt. Kommt bei einem Gürtel nichts Neues dazu, siehst du dort die Konter der vorherigen Gürtel. Grundlage ist das <a href="https://www.karate-hamburg.de/assets/downloads/w7e4a1412070e000d259ebc16ced1ee4/2024-05-13-shotokan.pdf">Shotokan-Prüfungsprogramm (Stand Mai 2024)</a>. Der 5. und 4. Kyu steht dort als Blaugurt, hier als Violettgurt. Techniken mit * stehen dort nicht oder nur in Katas, ihre Einordnung ist meine Einschätzung. Die Kombinationen sind Vorschläge und kein Prüfungsstoff. Lass sie von deinem Trainer prüfen.</p>
+<p><b>So ist sortiert.</b> Ein Takt ist eine Aktion. Je weniger Takte bis zum Abschluss, desto weiter oben. Was mit + verbunden ist, passiert gleichzeitig. Deai heißt: in den Ansatz des Angriffs hinein treffen, statt erst zu blocken. Bei gleicher Taktzahl gilt die Reihenfolge, in der die Konter hinterlegt sind.</p>
+<p><b>So sind die Gürtel zugeordnet.</b> Jeder Konter steht bei dem Gürtel, ab dem du alle Techniken darin gelernt hast. Ein Beispiel: Gedan-Barai lernst du als Weißgurt, Gyaku-Zuki erst als Gelbgurt. Der Konter aus beiden steht deshalb beim Gelbgurt. Kommt bei einem Gürtel nichts Neues dazu, siehst du dort die Konter der vorherigen Gürtel. Grundlage ist das <a href="https://www.karate-hamburg.de/assets/downloads/w7e4a1412070e000d259ebc16ced1ee4/2024-05-13-shotokan.pdf">Shotokan-Prüfungsprogramm (Stand Mai 2024)</a>. Der 5. und 4. Kyu steht dort als Blaugurt, hier als Violettgurt. </p>
+<p><b>Was das * bedeutet.</b> Techniken mit * kommen im Kihon- und Kumite-Teil dieses Programms nicht vor. Fast alle stammen aus einer Kata. Dann zählt der Gürtel, für den die Kata verlangt wird, in der die Technik zum ersten Mal vorkommt. Ein Beispiel: Tettsui-Uchi kommt aus der Heian Shodan, und die gehört zum Gelbgurt. Grundlage dafür sind die <a href="https://zeppe.github.io/karate">Kata-Abläufe von zeppe</a>.</p>
+<p>Nur für zwei Techniken gibt es keine solche Vorgabe: <b>Deai</b> und <b>Wurf</b>. Ihren Gürtel hat die KI Claude vorgeschlagen, kein Verband und kein Trainer. Deai steht beim Braungurt, weil das Programm ab dem 3. Kyu Partnerübungen mit freier Verteidigung verlangt. Der Wurf steht beim Schwarzgurt, weil dafür beide sicher fallen und dosieren können müssen.</p>
+<p><b>Woher die Konter kommen.</b> Auch die Kombinationen und Hinweise hat Claude zusammengestellt. Sie sind Vorschläge und kein Prüfungsstoff. Lass sie von deinem Trainer prüfen. Tippe auf eine Technik, dann siehst du, was sie ist und woher ihr Gürtel kommt.</p>
 <p><b>Beim Üben.</b> Nur mit Partner und kontrolliert: Treffer zum Kopf abstoppen, Feger und Würfe nur auf der Matte und wenn der Partner fallen kann.</p>
 </footer>
 <script>
 {
 const B=[["Weißgurt","9. Kyu","#fbfaf7","#161616"],["Gelbgurt","8. Kyu","#ffd52e","#161616"],["Orangegurt","7. Kyu","#f58a1f","#161616"],["Grüngurt","6. Kyu","#1f7d3f","#fff"],["Violettgurt","5. und 4. Kyu","#6a3aa0","#fff"],["Braungurt","3. bis 1. Kyu","#66401f","#fff"],["Schwarzgurt","ab 1. Dan","#0c0c0c","#fff"]];
-// Einzeltechniken: Name, Gürtelindex der ersten Nennung (* = eigene Einordnung)
-const T={ch:["Choku-Zuki",0],au:["Age-Uke",0],so:["Soto-Uke",0],gb:["Gedan-Barai",0],mg:["Mae-Geri",0],
-gz:["Gyaku-Zuki",1],oz:["Oi-Zuki",1],su:["Shuto-Uke",1],zu:["Schritt zurück",1],
-mw:["Mawashi-Geri",2],gn:["Gedan-Nagashi-Uke",2],
-uu:["Uchi-Uke",3],tn:["Te-Nagashi-Uke",3],ts:["Ausweichen zur Seite",3],ur:["Uraken",3],yk:["Yoko-Geri Kekomi",3],
-kz:["Kizami-Zuki",4],ae:["Age-Empi",4],me:["Mawashi-Empi",4],sh:["Shuto-Uchi",4],hu:["Haito-Uchi",4],ma:["Mae-Ashi-Geri",4],ug:["Ushiro-Geri",4],um:["Ura-Mawashi-Geri",4],ab:["Ashi-Barai",4],mo:["Morote-Uke",4],
-da:["Deai*",5],ng:["Nami-Gaeshi*",5],ye:["Yoko-Empi",5],
-sk:["Sukui-Uke*",6],nw:["Wurf*",6],uo:["Ushiro-Ura-Mawashi-Geri",6]};
+// Kontertechniken: Name, Gürtelindex, Herkunft, Beschreibung, 1 = steht nicht im Kihon- oder Kumite-Teil (*)
+const T={
+ch:["Choku-Zuki",0,"Kihon, 9. Kyu","Gerader Fauststoß aus dem Stand. Die Faust dreht sich erst am Ende ein."],
+au:["Age-Uke",0,"Kihon, 9. Kyu","Der Unterarm steigt vor dem Gesicht nach oben und lenkt Angriffe zum Kopf ab."],
+so:["Soto-Uke",0,"Kihon, 9. Kyu","Der Unterarm schwingt von außen nach innen vor den Rumpf."],
+gb:["Gedan-Barai",0,"Kihon, 9. Kyu","Der Arm fegt von der Schulter nach unten und wischt tiefe Angriffe zur Seite."],
+mg:["Mae-Geri",0,"Kihon, 9. Kyu","Tritt nach vorn mit dem Fußballen, Knie zuerst hochziehen."],
+gz:["Gyaku-Zuki",1,"Kihon, 8. Kyu","Fauststoß mit der hinteren Hand. Die Kraft kommt aus der Hüftdrehung."],
+su:["Shuto-Uke",1,"Kihon, 8. Kyu","Abwehr mit der Handkante, meist im Rückwärtsstand."],
+zu:["Schritt zurück",1,"Gohon-Kumite, 8. Kyu","Mit einem Schritt aus der Reichweite gehen, die Deckung bleibt oben."],
+tt:["Tettsui-Uchi",1,"Kata Heian Shodan, 8. Kyu","Schlag mit der Kleinfingerseite der Faust, wie mit einem Hammer.",1],
+mw:["Mawashi-Geri",2,"Kihon, 7. Kyu","Halbkreistritt mit Fußballen oder Spann, die Hüfte dreht mit."],
+gn:["Gedan-Nagashi-Uke",2,"Sanbon-Kumite, 7. Kyu","Der Arm leitet einen tiefen Angriff weich vorbei, statt ihn hart zu stoppen."],
+os:["Osae-Uke",2,"Kata Heian Nidan, 7. Kyu","Die offene Hand drückt den Angriff von oben nach unten.",1],
+uu:["Uchi-Uke",3,"Kihon, 6. Kyu","Der Unterarm schwingt von innen nach außen vor den Rumpf."],
+tn:["Te-Nagashi-Uke",3,"Kihon-Ippon-Kumite, 6. Kyu","Die offene Hand leitet den Angriff am Kopf vorbei."],
+ts:["Ausweichen zur Seite",3,"Kihon-Ippon-Kumite, 6. Kyu","Tai-Sabaki: den Körper von der Angriffslinie nehmen."],
+ur:["Uraken",3,"Kihon, 6. Kyu","Schneller Schlag mit dem Faustrücken aus dem Ellbogen."],
+nk:["Tate-Nukite",3,"Kihon, 6. Kyu","Stoß mit den gestreckten Fingerspitzen, die Hand steht senkrecht."],
+yk:["Yoko-Geri Kekomi",3,"Kihon, 6. Kyu","Seitlicher Stoßtritt mit der Fußaußenkante."],
+fk:["Fumikomi",3,"Kata Heian Sandan, 6. Kyu","Stampftritt nach unten, zum Beispiel in die Kniekehle. Beim Üben nur andeuten.",1],
+ue:["Ushiro-Empi",3,"Kata Heian Sandan, 6. Kyu","Ellbogenstoß gerade nach hinten.",1],
+kz:["Kizami-Zuki",4,"Kihon, 5. Kyu","Schneller Fauststoß mit der vorderen Hand."],
+ae:["Age-Empi",4,"Kihon, 5. Kyu","Ellbogenschlag von unten nach oben zum Kinn."],
+me:["Mawashi-Empi",4,"Kihon, 5. Kyu","Ellbogenschlag im Halbkreis."],
+sh:["Shuto-Uchi",4,"Kihon, 5. Kyu","Schlag mit der Handkante."],
+ma:["Mae-Ashi-Geri",4,"Kihon, 5. Kyu","Mae-Geri mit dem vorderen Bein. Kurzer Weg, gut zum Stoppen."],
+ug:["Ushiro-Geri",4,"Kihon, 5. Kyu","Gedrehter Stoßtritt gerade nach hinten mit der Ferse."],
+mo:["Morote-Uke",4,"Kihon, 5. Kyu","Verstärkte Abwehr: Der zweite Arm stützt den blockenden."],
+hu:["Haito-Uchi",4,"Kihon, 4. Kyu","Schlag mit der Daumenseite der offenen Hand."],
+um:["Ura-Mawashi-Geri",4,"Kihon, 4. Kyu","Hakentritt, die Ferse kommt von hinten zurück zum Kopf."],
+ab:["Ashi-Barai",4,"Kihon, 4. Kyu","Die Fußsohle fegt das Bein des Gegners weg."],
+ju:["Juji-Uke",4,"Kata Heian Yondan, 5. Kyu","Beide Unterarme kreuzen sich und fangen den Angriff in der Gabel ab.",1],
+hz:["Hiza-Geri",4,"Kata Heian Yondan, 5. Kyu","Kniestoß nach oben aus kurzer Distanz.",1],
+mk:["Mikazuki-Geri",4,"Kata Heian Godan, 4. Kyu","Halbmondtritt mit der Fußsohle, hier um den Arm wegzuschlagen.",1],
+ye:["Yoko-Empi",5,"Kihon, 2. Kyu","Ellbogenstoß zur Seite."],
+ng:["Nami-Gaeshi",5,"Kata Tekki Shodan, 3. Kyu","Der Fuß schwingt nach innen hoch und weicht so einem Feger oder tiefen Tritt aus.",1],
+sk:["Sukui-Uke",5,"Kata Bassai Dai, 2. Kyu","Schöpfende Abwehr: Der Arm nimmt das Bein von unten auf.",1],
+da:["Deai",5,"Einschätzung von Claude (KI)","In den Ansatz des Angriffs hineingehen und zuerst treffen, statt erst zu blocken. Ab Braungurt, weil das Programm ab dem 3. Kyu Jiyu-Ippon-Kumite mit freier Verteidigung verlangt.",1],
+uo:["Ushiro-Ura-Mawashi-Geri",6,"Jiyu-Ippon-Kumite, 2. Dan","Gedrehter Hakentritt mit der Ferse zum Kopf."],
+nw:["Wurf",6,"Einschätzung von Claude (KI)","Nah herangehen, ein Bein hinter das des Gegners stellen und ihn darüber zu Boden bringen. Ab Schwarzgurt, weil beide sicher fallen und dosieren können müssen.",1]};
 // Angriffe: id, Name, Beschreibung, Gruppe, Suchwörter, Konter [Takte, Hinweis]
 const A=[
-["kizami-zuki","Kizami-Zuki","Fauststoß mit der vorderen Hand zum Kopf","arm","jab,vordere hand,führhand",[
+["kizami-zuki","Kizami-Zuki","Fauststoß mit der vorderen Hand zum Kopf","zuki","jab,vordere hand,führhand",[
 ["au ch:c","Aus dem Stand hochblocken, sofort gerade zum Solarplexus."],
 ["au gz:c","Block mit der vorderen Hand, Hüfte in den Gyaku-Zuki drehen."],
 ["tn gz:c","Die Faust nur vorbeileiten, dann ist die Hüfte schneller im Konter."],
 ["tn+kz:j","Hintere Hand wischt, vordere stößt in derselben Bewegung."],
 ["ab gz:c","Das vordere Bein fegen, sobald er Gewicht darauf bringt."],
 ["da+gz:c","In seinen Start hinein abtauchen und unter dem Arm treffen."],
-["tn nw gz:c","Arm vorbeileiten, hinter das vordere Bein treten, werfen, nachsetzen."]]],
-["oi-zuki-jodan","Oi-Zuki jodan","Fauststoß mit Schritt zum Kopf","arm","choku zuki,gerade,cross,schritt",[
+["tn nw gz:c","Arm vorbeileiten, hinter das vordere Bein treten, werfen, nachsetzen."],
+["su mw:c","Mit der Handkante stoppen und unter seinem Arm in den Rumpf treten."]]],
+["oi-zuki-jodan","Oi-Zuki jodan","Fauststoß mit Schritt zum Kopf","zuki","choku zuki,gerade,cross,schritt",[
 ["au ch:c","Hochblock, dann gerader Stoß zum Solarplexus."],
 ["au gz:c","Der Klassiker aus Gohon- und Kihon-Ippon-Kumite."],
 ["au mw:c","Nach dem Block bleibt der Rumpf offen. Braucht etwas Abstand."],
@@ -96,8 +158,9 @@ const A=[
 ["ts+tn ab gz:c","Außen stehen und das Bein fegen, bevor er sicher aufsetzt."],
 ["da+gz:c","Losgehen, wenn er den Schritt beginnt, und unter dem Arm treffen."],
 ["da+ma:c","Stopptritt mit dem vorderen Bein in seinen Schritt."],
-["ts+tn nw gz:c","Seitlich eindrehen, über das Bein werfen, am Boden abschließen."]]],
-["oi-zuki-chudan","Oi-Zuki chudan","Fauststoß mit Schritt zum Rumpf","arm","choku zuki,gerade,bauch,schritt",[
+["ts+tn nw gz:c","Seitlich eindrehen, über das Bein werfen, am Boden abschließen."],
+["ju mg:c","Mit gekreuzten Armen oben abfangen, darunter ist die Mitte frei."]]],
+["oi-zuki-chudan","Oi-Zuki chudan","Fauststoß mit Schritt zum Rumpf","zuki","choku zuki,gerade,bauch,schritt",[
 ["so ch:c","Von außen nach innen blocken, gerade kontern."],
 ["so gz:c","Block mit Hüftdrehung, Gegendrehung in den Gyaku-Zuki."],
 ["gb gz:j","Nach unten wegschlagen, sein Kopf ist frei."],
@@ -106,8 +169,13 @@ const A=[
 ["so me:j","Beim Block nah herangehen, Ellbogen zum Kopf."],
 ["da+kz:j","Seine Hand ist unten: im Ansatz gerade zum Kopf stoßen."],
 ["so ye:c","In den Mann gleiten, seitlicher Ellbogen in die Rippen."],
-["ts+so nw gz:c","Außen eindrehen, werfen, am Boden abschließen."]]],
-["gyaku-zuki-jodan","Gyaku-Zuki jodan","Fauststoß mit der hinteren Hand zum Kopf","arm","cross,hintere hand,schlaghand",[
+["ts+so nw gz:c","Außen eindrehen, werfen, am Boden abschließen."],
+["so tt:j","Nach dem Block mit derselben Faust weiter zum Kopf hämmern."],
+["os gz:j","Die Faust nach unten drücken, der Kopf ist frei."],
+["os nk:c","Wie in Heian Nidan: herunterdrücken und mit den Fingerspitzen in die Mitte stoßen."],
+["ts+so ue:c","Neben ihn eindrehen und mit dem Ellbogen nach hinten in die Rippen."],
+["mk gz:c","Den Arm mit der Fußsohle wegschlagen und beim Absetzen stoßen."]]],
+["gyaku-zuki-jodan","Gyaku-Zuki jodan","Fauststoß mit der hinteren Hand zum Kopf","zuki","cross,hintere hand,schlaghand",[
 ["au ch:c","Hochblock und gerade kontern."],
 ["au gz:c","Block vorn, Hüfte in den Gegenstoß."],
 ["au mw:c","Unter dem gestreckten Arm in den offenen Rumpf treten."],
@@ -117,7 +185,7 @@ const A=[
 ["da+ma:c","Das Bein ist länger als der Arm: in die Hüftdrehung stoppen."],
 ["da+gz:c","Unter dem Stoß abtauchen und gleichzeitig treffen."],
 ["ts+tn nw gz:c","Außen hinter ihn treten, werfen, nachsetzen."]]],
-["gyaku-zuki-chudan","Gyaku-Zuki chudan","Fauststoß mit der hinteren Hand zum Rumpf","arm","cross,hintere hand,bauch,schlaghand",[
+["gyaku-zuki-chudan","Gyaku-Zuki chudan","Fauststoß mit der hinteren Hand zum Rumpf","zuki","cross,hintere hand,bauch,schlaghand",[
 ["gb ch:c","Nach unten ableiten, gerade kontern."],
 ["gb gz:j","Der Stoß geht tief, der Kopf ist frei."],
 ["so gz:c","Mit Hüftdrehung blocken und zurückdrehen."],
@@ -125,8 +193,10 @@ const A=[
 ["gb+kz:j","Hinten ableiten und vorn gleichzeitig zum Kopf stoßen."],
 ["zu um:j","Den Stoß ins Leere gehen lassen, dann über die tiefe Schulter treten."],
 ["da+kz:j","Er kommt mit dem Kopf nach vorn: im Ansatz treffen."],
-["ts+gb nw gz:c","Seitlich eindrehen, über das vordere Bein werfen, abschließen."]]],
-["kizami-gyaku","Kizami-Zuki + Gyaku-Zuki","Doppelangriff, erst Kopf, dann Rumpf","arm","kombination,eins zwei,jab cross,kizami gyaku,ren zuki",[
+["ts+gb nw gz:c","Seitlich eindrehen, über das vordere Bein werfen, abschließen."],
+["os gz:j","Die Faust nach unten drücken und darüber zum Kopf stoßen."],
+["os hz:c","Den Arm herunterdrücken, nah herangehen, Kniestoß in den Rumpf."]]],
+["kizami-gyaku","Kizami-Zuki + Gyaku-Zuki","Doppelangriff, erst Kopf, dann Rumpf","kombi","kombination,eins zwei,jab cross,kizami gyaku,ren zuki",[
 ["au gb ch:c","Beide Stöße einzeln abwehren, dann kontern."],
 ["au gb gz:j","Erst oben, dann unten abwehren, danach zum freien Kopf."],
 ["zu gz:j","Aus der Reichweite gehen und kontern, wenn der zweite Stoß endet."],
@@ -135,7 +205,7 @@ const A=[
 ["da+gz:c","In den ersten Stoß hinein treffen."],
 ["da+ma:c","Mit dem vorderen Bein stoppen, bevor die Kombination läuft."],
 ["zu uo:j","Beide Stöße ins Leere laufen lassen, gedrehter Fersentritt zum Kopf."]]],
-["uraken","Uraken","Faustrückenschlag zum Kopf","arm","faustrücken,backfist,rückfaust",[
+["uraken","Uraken","Faustrückenschlag zum Kopf","uchi","faustrücken,backfist,rückfaust",[
 ["au ch:c","Hochblock schützt die Kopfseite, dann gerade kontern."],
 ["au gz:c","Die Flanke unter dem Schlagarm ist offen."],
 ["su gz:c","Mit der Handkante stoppen, dann in den Gyaku-Zuki."],
@@ -143,8 +213,9 @@ const A=[
 ["tn+kz:j","Gerade ist kürzer als rund: wischen und gleichzeitig stoßen."],
 ["au yk:c","Unter dem gestreckten Arm seitlich in die Rippen treten."],
 ["da+gz:c","Unter dem Schlag durch, gleichzeitig zum Rumpf."],
-["tn nw gz:c","Arm weiterleiten, hinter ihn treten, werfen, nachsetzen."]]],
-["shuto-uchi","Shuto-Uchi","Handkantenschlag zu Hals oder Kopf","arm","handkante,haito,schwinger,haken,hook,schlag seitlich",[
+["tn nw gz:c","Arm weiterleiten, hinter ihn treten, werfen, nachsetzen."],
+["au mw:c","Der Schlagarm ist oben, die Rippen sind frei für den Tritt."]]],
+["shuto-uchi","Shuto-Uchi","Handkantenschlag zu Hals oder Kopf","uchi","handkante,knife hand,schlag seitlich",[
 ["au ch:c","Den Arm oben abfangen, gerade durch die Mitte."],
 ["au gz:c","Runder Angriff, offene Mitte: gerade kontern."],
 ["su gz:c","Mit der Handkante am Unterarm stoppen."],
@@ -152,16 +223,19 @@ const A=[
 ["mo ae:j","Doppelt gesichert nach innen gehen, Ellbogen zum Kinn."],
 ["au+kz:j","Abfangen und gleichzeitig durch die Mitte stoßen."],
 ["da+gz:c","Losgehen, wenn er ausholt. Der gerade Weg ist kürzer."],
-["uu nw gz:c","Innen eindrehen, werfen, am Boden abschließen."]]],
-["mawashi-empi","Mawashi-Empi","Ellbogenschlag aus kurzer Distanz","arm","ellbogen,elbow,empi,ellenbogen",[
+["uu nw gz:c","Innen eindrehen, werfen, am Boden abschließen."],
+["au mw:c","Den Arm oben halten und in die offene Seite treten."],
+["uu hz:c","Innen abfangen, dranbleiben, Kniestoß in den Rumpf."]]],
+["mawashi-empi","Mawashi-Empi","Ellbogenschlag aus kurzer Distanz","uchi","ellbogen,elbow,empi,ellenbogen",[
 ["zu gz:c","Der Ellbogen ist kurz: raus aus der Reichweite und kontern."],
 ["zu mg:c","Mit dem Schritt zurück entsteht genau Tritt-Distanz."],
 ["zu mw:c","Abstand schaffen, dann in die offene Seite treten."],
 ["ts+tn gz:c","Am Oberarm weiterleiten, er dreht sich selbst auf."],
 ["mo me:j","Doppelt abfangen, dranbleiben, Ellbogen zurück."],
 ["da+gz:c","Schon beim Annähern stoppen, bevor er nah genug ist."],
-["tn nw gz:c","Seine Drehung weiterführen, werfen, abschließen."]]],
-["mae-geri","Mae-Geri","Fußtritt nach vorn zum Rumpf","bein","front kick,frontkick,vorwärtstritt,fronttritt",[
+["tn nw gz:c","Seine Drehung weiterführen, werfen, abschließen."],
+["os me:j","Den Oberarm herunterdrücken und mit dem eigenen Ellbogen kontern."]]],
+["mae-geri","Mae-Geri","Fußtritt nach vorn zum Rumpf","geri","front kick,frontkick,vorwärtstritt,fronttritt",[
 ["gb ch:c","Bein zur Seite ableiten, gerade kontern."],
 ["gb gz:c","Ableiten und treffen, während er das Bein absetzt."],
 ["gn gz:c","Weicher als Gedan-Barai und schneller im Konter."],
@@ -170,8 +244,10 @@ const A=[
 ["gn ab gz:c","Das Trittbein fegen, während es aufsetzt."],
 ["da+gz:c","Hineingehen, wenn das Knie hochkommt. Braucht Mut und Timing."],
 ["da+ma:c","Mit dem vorderen Bein in seine Hüfte stoppen."],
-["ts+sk nw gz:c","Bein auffangen, anheben, werfen, am Boden abschließen."]]],
-["mawashi-geri-chudan","Mawashi-Geri chudan","Halbkreistritt zum Rumpf","bein","round kick,roundhouse,rundtritt,halbkreis,middle kick",[
+["ts+sk nw gz:c","Bein auffangen, anheben, werfen, am Boden abschließen."],
+["gb tt:j","Bein ableiten und mit derselben Faust zum Kopf hämmern."],
+["ju gz:j","Den Tritt mit gekreuzten Armen tief abfangen, wie in Heian Yondan."]]],
+["mawashi-geri-chudan","Mawashi-Geri chudan","Halbkreistritt zum Rumpf","geri","round kick,roundhouse,rundtritt,halbkreis,middle kick",[
 ["so ch:c","Mit dem Unterarm abfangen, Arm eng am Körper, gerade kontern."],
 ["so gz:c","Nah am Oberschenkel blocken, dort hat der Tritt wenig Wucht."],
 ["zu gz:c","Den Tritt vorbeilassen und beim Absetzen kontern."],
@@ -180,8 +256,10 @@ const A=[
 ["mo ab gz:c","Doppelt abfangen, Standbein fegen, abschließen."],
 ["zu ug:c","Zurück, eindrehen, in seine Landung treten."],
 ["da+gz:c","In die Drehung hineingehen. Innen ist der Tritt schwach."],
-["sk ab gz:c","Bein festhalten, Standbein fegen, am Boden abschließen."]]],
-["mawashi-geri-jodan","Mawashi-Geri jodan","Halbkreistritt zum Kopf","bein","high kick,highkick,roundhouse,rundtritt,halbkreis,kopftritt",[
+["sk ab gz:c","Bein festhalten, Standbein fegen, am Boden abschließen."],
+["zu mw:c","Den Tritt vorbeilassen und mit dem gleichen Tritt antworten."],
+["ts+sk nw gz:c","Mit dem Tritt mitgehen, Bein aufnehmen, werfen, am Boden abschließen."]]],
+["mawashi-geri-jodan","Mawashi-Geri jodan","Halbkreistritt zum Kopf","geri","high kick,highkick,roundhouse,rundtritt,halbkreis,kopftritt",[
 ["zu gz:c","Kopf aus der Bahn, kontern, wenn das Bein landet."],
 ["zu mg:c","Zurück und in die offene Mitte treten."],
 ["tn gz:c","Hand schützt den Kopf und leitet weiter, dann zum Rumpf."],
@@ -190,8 +268,9 @@ const A=[
 ["zu ug:c","Tritt vorbeilassen, eindrehen, in den Rumpf treten."],
 ["da+gz:c","Hoher Tritt, langer Weg: vorher zum Rumpf treffen."],
 ["da+ab gz:c","Unter dem Tritt das Standbein wegfegen, nachsetzen."],
-["mo+sk nw gz:c","Bein auf der Schulter halten, nach hinten werfen, abschließen."]]],
-["yoko-geri-kekomi","Yoko-Geri Kekomi","Seitlicher Stoßtritt zum Rumpf","bein","side kick,sidekick,seittritt,seitwärtstritt",[
+["mo+sk nw gz:c","Bein auf der Schulter halten, nach hinten werfen, abschließen."],
+["zu mw:c","Er steht nach dem hohen Tritt offen: in den Rumpf treten."]]],
+["yoko-geri-kekomi","Yoko-Geri Kekomi","Seitlicher Stoßtritt zum Rumpf","geri","side kick,sidekick,seittritt,seitwärtstritt",[
 ["zu gz:c","Der Stoß ist gerade: Distanz nehmen, beim Absetzen kontern."],
 ["so gz:c","Bein zur Rückenseite leiten, dann kontern."],
 ["ts+so gz:c","Von der Linie gehen, du stehst fast hinter ihm."],
@@ -199,16 +278,20 @@ const A=[
 ["ts+so ab gz:c","Hinter ihm stehend das Standbein fegen."],
 ["ts+so sh:j","Außen vorbei, Handkante zum Hals."],
 ["da+gz:c","Beim Anheben des Knies hineingehen und den Weg nehmen."],
-["ts+sk nw gz:c","Bein auffangen, weiterdrehen, werfen, abschließen."]]],
-["ushiro-geri","Ushiro-Geri","Gedrehter Stoßtritt nach hinten","bein","back kick,rückwärtstritt,spinning,dreh",[
+["ts+sk nw gz:c","Bein auffangen, weiterdrehen, werfen, abschließen."],
+["zu mw:c","Distanz nehmen und beim Absetzen in den Rücken oder Rumpf treten."],
+["ts+so fk:g","Hinter ihm in die Kniekehle des Standbeins treten."]]],
+["ushiro-geri","Ushiro-Geri","Gedrehter Stoßtritt nach hinten","geri","back kick,rückwärtstritt,spinning,dreh",[
 ["zu gz:c","Zurück und kontern, solange er noch eingedreht ist."],
 ["ts+gb gz:c","Von der Linie, der Tritt geht nur geradeaus."],
 ["ts+gb mw:j","Seitlich weg, sein Kopf ist beim Zurückdrehen offen."],
 ["ts+gb ab gz:c","Neben ihm stehend das Standbein fegen."],
 ["da+gz:c","Sobald er den Rücken zeigt, nah heran und treffen."],
 ["da+ma:c","Mit dem vorderen Bein ins Gesäß schieben, die Drehung stoppt."],
-["ts+sk nw gz:c","Bein aufnehmen, nach vorn umwerfen, abschließen."]]],
-["ura-mawashi-geri","Ura-Mawashi-Geri","Hakentritt mit der Ferse zum Kopf","bein","hook kick,hakentritt,fersentritt,ushiro ura mawashi,ferse",[
+["ts+sk nw gz:c","Bein aufnehmen, nach vorn umwerfen, abschließen."],
+["zu mw:c","Zurück und treten, solange er noch eingedreht steht."],
+["ts+gb fk:g","Neben ihm in die Kniekehle des Standbeins treten."]]],
+["ura-mawashi-geri","Ura-Mawashi-Geri","Hakentritt mit der Ferse zum Kopf","geri","hook kick,hakentritt,fersentritt,ferse",[
 ["zu gz:c","Kopf zurück, die Ferse geht vorbei, dann kontern."],
 ["zu mw:c","Vorbeilassen und in die offene Seite treten."],
 ["tn gz:c","In Trittrichtung weiterleiten, dann zum Rumpf."],
@@ -217,25 +300,241 @@ const A=[
 ["da+gz:c","Nach innen gehen, bevor die Ferse zurückzieht."],
 ["da+ab gz:c","Unter dem Tritt das Standbein fegen, nachsetzen."],
 ["mo+sk nw gz:c","Bein am Kopf vorbei auffangen, werfen, abschließen."]]],
-["ashi-barai","Ashi-Barai","Feger gegen das vordere Bein","bein","feger,fußfeger,sweep,low kick,lowkick,fegen",[
+["ashi-barai","Ashi-Barai","Feger gegen das vordere Bein","geri","feger,fußfeger,sweep,low kick,lowkick,fegen",[
 ["zu gz:c","Das vordere Bein zurückziehen, der Feger geht ins Leere."],
 ["zu mw:c","Bein weg, dann in die offene Seite treten."],
 ["ts+gz:c","Gewicht vom Bein nehmen, seitlich gehen und dabei stoßen."],
 ["ma:c","Das gefegte Bein direkt hochnehmen und treten."],
 ["ng gz:j","Bein nach innen hochziehen wie in Tekki Shodan, beim Absetzen kontern."],
 ["da+gz:j","Er steht auf einem Bein: gerade zum Kopf treffen."],
-["zu uo:j","Den Schwung mitnehmen und in den gedrehten Fersentritt gehen."]]]
+["zu uo:j","Den Schwung mitnehmen und in den gedrehten Fersentritt gehen."]]],
+["age-zuki","Age-Zuki","Steigender Fauststoß von unten zum Kinn","zuki","uppercut,aufwärtshaken,kinnhaken,steigend",[
+["so ch:c","Den steigenden Arm von der Seite wegschlagen, gerade kontern."],
+["so gz:c","Seitlich blocken und mit der Hüfte zurückdrehen."],
+["zu gz:c","Der Stoß hat wenig Reichweite: zurück und in den Rumpf."],
+["os gz:j","Früh von oben auf den Arm drücken, bevor er steigt."],
+["tn gz:c","Am Kinn vorbeileiten, der Rumpf ist frei."],
+["tn+kz:j","Wischen und gleichzeitig gerade zum Kopf stoßen."],
+["da+gz:c","Seine Faust startet tief: vorher durch die Mitte treffen."],
+["ts+tn nw gz:c","Außen vorbeigehen, hinter das Bein treten, werfen, abschließen."]]],
+["ura-zuki","Ura-Zuki","Kurzer Stoß aus der Nähe mit der Handfläche nach oben","zuki","uppercut,aufwärtshaken,leberhaken,nahdistanz",[
+["gb ch:c","Den Unterarm nach unten schlagen, gerade kontern."],
+["zu gz:j","Aus der Nahdistanz gehen, dann reicht nur noch dein Stoß."],
+["os gz:j","Den Arm nach unten drücken und zum Kopf stoßen."],
+["zu mw:c","Abstand schaffen und in den Rumpf treten."],
+["ts+gb ur:j","Zur Seite drehen, Faustrücken zum Kopf."],
+["os me:j","Herunterdrücken, nah bleiben, Ellbogen zum Kopf."],
+["os hz:c","Den Arm drücken und mit dem Knie in den Rumpf."],
+["da+gz:j","Schon beim Herankommen gerade zum Kopf stoppen."],
+["os nw gz:c","Arm kontrollieren, hinter das Bein treten, werfen, abschließen."]]],
+["mawashi-zuki","Mawashi-Zuki","Runder Fauststoß zum Kopf","zuki","haken,schwinger,hook,rundschlag,halbkreis",[
+["au ch:c","Den Bogen oben abfangen, gerade durch die Mitte."],
+["au gz:c","Runder Stoß, offene Mitte: gerade kontern."],
+["su gz:c","Mit der Handkante am Unterarm stoppen."],
+["au mw:c","Der Schlagarm ist oben, die Seite ist frei für den Tritt."],
+["uu gz:c","Von innen am Unterarm stoppen, die hintere Hand kontert."],
+["au+kz:j","Abfangen und gleichzeitig gerade zum Kopf stoßen."],
+["mo ae:j","Doppelt gesichert nach innen gehen, Ellbogen zum Kinn."],
+["da+gz:c","Losgehen, wenn er ausholt. Gerade ist kürzer als rund."],
+["uu nw gz:c","Innen eindrehen, werfen, am Boden abschließen."]]],
+["kagi-zuki","Kagi-Zuki","Hakenförmiger Stoß quer vor dem Körper zum Rumpf","zuki","haken,hook,körperhaken,leberhaken",[
+["gb ch:c","Den Unterarm nach unten schlagen, gerade kontern."],
+["gb gz:j","Unten abwehren, sein Kopf ist auf dieser Seite frei."],
+["zu mg:c","Der Haken ist kurz: zurück und in die Mitte treten."],
+["os gz:j","Auf den Arm drücken und darüber zum Kopf stoßen."],
+["ts+gb ur:j","Mit der Bewegung zur Seite gehen, Faustrücken zum Kopf."],
+["os me:j","Arm drücken, nah bleiben, Ellbogen zum Kopf."],
+["da+gz:j","Er muss nah heran: vorher gerade zum Kopf treffen."],
+["os nw gz:c","Arm kontrollieren, hinter das Bein treten, werfen, abschließen."]]],
+["morote-zuki","Morote-Zuki","Stoß mit beiden Fäusten gleichzeitig","zuki","doppelfauststoß,beidhändig,yama zuki,awase zuki,heiko zuki,double punch",[
+["zu gz:j","Beide Arme sind vorn: zurück und zum ungedeckten Kopf."],
+["zu mg:c","Außer Reichweite gehen und unter den Armen in die Mitte treten."],
+["zu mw:c","Zurück und seitlich unter die Arme treten."],
+["ts+so gz:c","Zur Seite, beide Arme in eine Richtung wegschlagen, Flanke treffen."],
+["ju mg:c","Mit gekreuzten Armen beide Fäuste nach unten nehmen und treten."],
+["ts+so ab gz:c","Neben ihm stehen, das vordere Bein fegen, abschließen."],
+["da+ma:c","Das Bein ist länger als beide Arme: in die Mitte stoppen."],
+["ts+so nw gz:c","Seitlich eindrehen, werfen, am Boden abschließen."]]],
+["tate-nukite","Tate-Nukite","Stoß mit den Fingerspitzen zum Rumpf","zuki","nukite,fingerstich,fingerspitzen,speerhand,spear hand,shihon nukite",[
+["so ch:c","Den Arm von außen wegschlagen, gerade kontern."],
+["so gz:c","Blocken und mit der Hüfte zurückdrehen."],
+["su gz:c","Mit der Handkante ableiten, sofort stoßen."],
+["os gz:j","Von oben auf die Hand drücken, der Kopf ist frei."],
+["ts+so ur:j","Außen stehen, Faustrücken zum Kopf."],
+["os+kz:j","Herunterdrücken und gleichzeitig zum Kopf stoßen."],
+["da+kz:j","Seine Hand ist tief: im Ansatz zum Kopf treffen."],
+["ts+so nw gz:c","Außen eindrehen, werfen, am Boden abschließen."]]],
+["haito-uchi","Haito-Uchi","Schlag mit der Innenhandkante zum Kopf","uchi","innenhandkante,ridge hand,haito",[
+["au ch:c","Den Bogen oben abfangen, gerade kontern."],
+["au gz:c","Er schlägt mit langem Arm, die Mitte ist offen."],
+["su gz:c","Mit der Handkante am Unterarm stoppen."],
+["au mw:c","Unter dem langen Arm in die Rippen treten."],
+["uu gz:c","Von innen am Unterarm stoppen und stoßen."],
+["tn+kz:j","Wischen und gleichzeitig gerade zum Kopf."],
+["mo hz:c","Doppelt gesichert nach innen, Kniestoß in den Rumpf."],
+["da+gz:c","Der Schlag braucht weiten Schwung: vorher treffen."],
+["uu nw gz:c","Innen eindrehen, werfen, am Boden abschließen."]]],
+["tettsui-uchi","Tettsui-Uchi","Hammerfaustschlag von oben zum Kopf","uchi","hammerfaust,hammer fist,hammerschlag,kentsui",[
+["au ch:c","Genau dafür ist der Hochblock da, dann gerade kontern."],
+["au gz:c","Oben abfangen, der Rumpf ist frei."],
+["au mw:c","Sein Arm ist oben, die ganze Seite offen."],
+["ts+tn gz:c","Von der Linie gehen, die Faust fällt ins Leere."],
+["ju mg:c","Mit gekreuzten Armen oben abfangen und in die Mitte treten."],
+["au ae:j","Unter dem Block nah herangehen, Ellbogen zum Kinn."],
+["da+gz:c","Er holt weit aus: vorher in den Rumpf treffen."],
+["ju nw gz:c","Arm in der Gabel halten, eindrehen, werfen, abschließen."]]],
+["teisho-uchi","Teisho-Uchi","Handballenstoß zum Kopf","uchi","handballen,palm heel,palm strike,teisho",[
+["au ch:c","Hochblock, dann gerade zum Solarplexus."],
+["au gz:c","Block vorn, Hüfte in den Gegenstoß."],
+["au mw:c","Unter dem gestreckten Arm in den Rumpf treten."],
+["ts+tn gz:c","Außen vorbeigehen und in die Flanke stoßen."],
+["tn+kz:j","Wischen und gleichzeitig vorn stoßen."],
+["tn me:j","Die Hand vorbeileiten und nah mit dem Ellbogen kontern."],
+["da+gz:c","Unter der Hand abtauchen und gleichzeitig treffen."],
+["ts+tn nw gz:c","Außen hinter das Bein treten, werfen, abschließen."]]],
+["age-empi","Age-Empi","Ellbogenschlag von unten zum Kinn","uchi","ellbogen,ellenbogen,elbow,empi",[
+["zu gz:c","Ein halber Schritt genügt, dann geht der Ellbogen vorbei."],
+["zu mg:c","Zurück und in den offenen Rumpf treten."],
+["os gz:j","Früh auf den Oberarm drücken, dann zum Kopf stoßen."],
+["zu mw:c","Abstand schaffen und unter den gehobenen Arm treten."],
+["ts+tn gz:c","Am Ellbogen vorbeileiten, in die Rippen stoßen."],
+["os me:j","Herunterdrücken und mit dem eigenen Ellbogen antworten."],
+["da+gz:c","Schon beim Annähern stoppen."],
+["tn nw gz:c","Den Schwung nach oben weiterführen, werfen, abschließen."]]],
+["yoko-empi","Yoko-Empi","Seitlicher Ellbogenstoß zum Rumpf","uchi","ellbogen,ellenbogen,elbow,empi,seitlich",[
+["gb ch:c","Den Ellbogen nach unten ableiten, gerade kontern."],
+["zu gz:j","Aus der Reichweite gehen, sein Kopf ist ungedeckt."],
+["os gz:j","Auf den Unterarm drücken und darüber stoßen."],
+["zu mw:c","Zurück und in Bauch oder Rücken treten."],
+["ts+gb ur:j","Um ihn herumgehen, Faustrücken zum Kopf."],
+["os me:j","Herunterdrücken und mit dem Ellbogen zum Kopf."],
+["da+gz:j","Er gleitet seitlich heran: vorher zum Kopf treffen."],
+["os nw gz:c","Arm kontrollieren, hinter ihn treten, werfen, abschließen."]]],
+["ushiro-empi","Ushiro-Empi","Ellbogenstoß nach hinten, wenn du hinter ihm stehst","uchi","ellbogen,ellenbogen,elbow,empi,rückwärts,hinten",[
+["gb ch:c","Den Ellbogen nach unten ableiten, gerade in den Rücken stoßen."],
+["zu gz:c","Loslassen, zurück und in den Rücken stoßen."],
+["zu mg:c","Zurück in die Trittdistanz und treten."],
+["zu mw:c","Abstand schaffen und in die Seite treten."],
+["ts+gb gz:c","Auf die andere Seite wechseln und in die Rippen stoßen."],
+["gb fk:g","Ellbogen ableiten und in die Kniekehle treten."],
+["gb ab gz:c","Ableiten, ein Bein von hinten wegfegen, abschließen."],
+["gb ye:c","Nah bleiben und mit dem eigenen Ellbogen kontern."],
+["gb nw gz:c","Ableiten, nach hinten über das Bein werfen, abschließen."]]],
+["mae-ashi-geri","Mae-Ashi-Geri","Fußtritt nach vorn mit dem vorderen Bein","geri","kizami mae geri,front kick,vorderes bein,teep,stopptritt",[
+["gb ch:c","Bein zur Seite ableiten, gerade kontern."],
+["gb gz:c","Der Tritt ist schnell, aber leichter: ableiten und stoßen."],
+["gn gz:c","Weich vorbeileiten und sofort kontern."],
+["ts+gn gz:c","Zur Seite gehen, dann stehst du neben ihm."],
+["gn kz:j","Ableiten und mit der vorderen Hand zum Kopf."],
+["gn ab gz:c","Das Bein beim Absetzen wegfegen, abschließen."],
+["da+gz:c","Hineingehen, sobald sich das vordere Knie hebt."],
+["sk ab gz:c","Bein aufnehmen, Standbein fegen, abschließen."],
+["ts+sk nw gz:c","Bein aufnehmen, anheben, werfen, abschließen."]]],
+["yoko-geri-keage","Yoko-Geri Keage","Geschnappter Seittritt nach oben","geri","side snap kick,sidekick,seittritt,schnapptritt",[
+["zu gz:c","Der Tritt schnappt nach oben: zurück und danach kontern."],
+["so gz:c","Das Bein seitlich wegleiten, dann stoßen."],
+["zu mw:c","Den Tritt vorbeilassen und beim Absetzen treten."],
+["ts+so gz:c","Zu seiner Rückenseite gehen und stoßen."],
+["ts+so sh:j","Außen vorbei, Handkante zum Hals."],
+["ts+so ab gz:c","Hinter ihm das Standbein fegen, abschließen."],
+["da+gz:c","Hineingehen, wenn das Knie hochkommt."],
+["ts+sk nw gz:c","Bein aufnehmen, höher heben, werfen, abschließen."]]],
+["ushiro-ura-mawashi-geri","Ushiro-Ura-Mawashi-Geri","Gedrehter Hakentritt mit der Ferse zum Kopf","geri","spinning hook kick,drehkick,gedrehter fersentritt,fersendrehtritt,dreh,ferse",[
+["zu gz:c","Zurück, die Ferse vorbeilassen, dann hinein."],
+["zu mg:c","Vorbeilassen und in die offene Mitte treten."],
+["zu mw:c","Er dreht weiter: in den Rücken oder Rumpf treten."],
+["tn gz:c","In Drehrichtung weiterleiten, dann stoßen."],
+["mo ab gz:c","Kopf doppelt sichern, Standbein fegen."],
+["zu ug:c","Mit Abstand eindrehen und in die Landung treten."],
+["da+gz:c","Sobald er den Rücken zeigt, nah heran und treffen."],
+["da+ab gz:c","In die Drehung hinein das Standbein fegen."],
+["mo+sk nw gz:c","Nah abfangen, das Bein aufnehmen, werfen, abschließen."]]],
+["mikazuki-geri","Mikazuki-Geri","Halbmondtritt mit der Fußsohle","geri","crescent kick,halbmond,sicheltritt,mondtritt",[
+["so gz:c","Am Unterschenkel abfangen, dann stoßen."],
+["zu gz:c","Den Bogen vorbeilassen und hinein."],
+["zu mg:c","Zurück und in die Mitte treten."],
+["zu mw:c","Vorbeilassen und beim Absetzen treten."],
+["tn gz:c","In Trittrichtung weiterleiten, dann in den Rumpf."],
+["mo ab gz:c","Doppelt abfangen, Standbein fegen, abschließen."],
+["da+gz:c","In den Bogen hineingehen, dort ist er schwach."],
+["sk nw gz:c","Bein aufnehmen, anheben, werfen, abschließen."]]],
+["kakato-geri","Kakato-Geri","Fersentritt von oben herab","geri","axe kick,axtkick,axttritt,beil,kakato otoshi,fersentritt,ferse",[
+["zu gz:c","Zurück, die Ferse fällt ins Leere, dann hinein."],
+["zu mw:c","Vorbeilassen und in den Rumpf treten."],
+["ts+tn gz:c","Zur Seite gehen, das Bein kommt nur gerade herunter."],
+["ts+tn ab gz:c","Neben ihm stehend das Standbein fegen."],
+["zu ug:c","Zurück, eindrehen, in die Landung treten."],
+["da+gz:c","Losgehen, solange das Bein noch steigt."],
+["da+ab gz:c","Unter dem hohen Bein das Standbein fegen."],
+["ju nw gz:c","Nah hinein, das Bein in der Gabel halten, werfen, abschließen."]]],
+["hiza-geri","Hiza-Geri","Kniestoß aus kurzer Distanz","geri","knie,kniestoß,knee,hiza tsuchi,hittsui,kniekick",[
+["gb ch:c","Das Knie nach unten ableiten, gerade kontern."],
+["zu gz:c","Lösen und zurück: Das Knie hat kaum Reichweite."],
+["zu mg:c","Zurück in die Trittdistanz und treten."],
+["os gz:j","Das Knie herunterdrücken, der Kopf ist nah und frei."],
+["ts+gb ur:j","Neben das Knie drehen, Faustrücken zum Kopf."],
+["ju ae:j","Mit gekreuzten Armen stoppen, Ellbogen zum Kinn."],
+["os me:j","Herunterdrücken und mit dem Ellbogen zum Kopf."],
+["da+gz:c","Schon stoppen, wenn er nach dir greift."],
+["ts+sk nw gz:c","Das Bein unter dem Knie aufnehmen, werfen, abschließen."]]],
+["fumikomi","Fumikomi","Stampftritt gegen Knie oder Fuß","geri","stampftritt,stomp,tief,knietritt,sokuto,low kick,lowkick",[
+["zu gz:c","Das Bein wegziehen, er stampft ins Leere."],
+["zu mg:c","Bein zurück und mit demselben Bein treten."],
+["zu mw:c","Bein weg, dann in die offene Seite treten."],
+["ts+gz:c","Gewicht vom Bein nehmen, seitlich gehen und dabei stoßen."],
+["ma:c","Das angegriffene Bein hochziehen und direkt treten."],
+["ng gz:j","Fuß nach innen hochschwingen, beim Absetzen stoßen."],
+["da+gz:j","Er steht auf einem Bein: gerade zum Kopf treffen."],
+["zu uo:j","Bein weg, eindrehen, Fersentritt zum Kopf."]]],
+["mae-tobi-geri","Mae-Tobi-Geri","Gesprungener Fußtritt nach vorn","geri","tobi geri,nidan geri,sprungtritt,gesprungen,jump kick,flying kick",[
+["zu gz:c","Weit zurück und treffen, wenn er landet."],
+["zu mw:c","Zurück und in die Landung treten."],
+["ts+gb gz:c","Zur Seite: In der Luft kann er nicht mehr lenken."],
+["ts+gb ab gz:c","Seitlich gehen und die Landung wegfegen."],
+["zu ug:c","Zurück, eindrehen und in die Landung treten."],
+["da+ma:c","Vor dem Absprung mit dem vorderen Bein stoppen."],
+["ts+sk nw gz:c","Seitlich das Bein aufnehmen und ihn zu Boden bringen."]]],
+["sanbon-zuki","Sanbon-Zuki","Drei Stöße: Kopf, Rumpf, Rumpf","kombi","dreifach,drei stöße,dreierkombination,ren zuki,sanbon",[
+["au so so ch:c","Alle drei einzeln abwehren, dann kontern."],
+["au so so gz:c","Wie im Grundschulkumite: nach dem dritten Stoß kontern."],
+["zu gz:j","Weit zurück und kontern, wenn der dritte Stoß endet."],
+["zu mw:c","Aus der Reichweite gehen und in die Pause treten."],
+["ts+tn gz:c","Beim ersten Stoß zur Seite, die anderen laufen ins Leere."],
+["ts+tn ab gz:c","Außen stehen und das vordere Bein fegen."],
+["da+gz:c","In den ersten Stoß hinein treffen."],
+["da+ma:c","Mit dem vorderen Bein stoppen, bevor die Serie läuft."],
+["zu uo:j","Die Serie ins Leere laufen lassen, Fersentritt zum Kopf."]]],
+["mae-geri-oi-zuki","Mae-Geri + Oi-Zuki","Erst der Tritt zum Rumpf, dann der Stoß zum Kopf","kombi","tritt faust,mae geri gyaku zuki,kick punch,kombination",[
+["gb au ch:c","Tritt unten, Stoß oben abwehren, dann kontern."],
+["gb au gz:c","Beides abwehren, Hüfte für den Gegenstoß nutzen."],
+["gn au gz:c","Den Tritt weich ableiten, dann bleibt Zeit für den Hochblock."],
+["ts+gn gz:c","Schon beim Tritt zur Seite, der Stoß geht vorbei."],
+["gn ab gz:c","Das Trittbein beim Absetzen fegen, der Stoß kommt nicht mehr."],
+["da+gz:c","Hineingehen, wenn das Knie hochkommt."],
+["da+ma:c","Den Tritt mit dem vorderen Bein stoppen."],
+["ts+sk nw gz:c","Das Trittbein aufnehmen, werfen, abschließen."]]],
+["kizami-mawashi","Kizami-Zuki + Mawashi-Geri","Erst der Stoß zum Kopf, dann der Tritt zum Rumpf","kombi","jab kick,faust tritt,kizami mawashi,punch kick,kombination",[
+["au so ch:c","Oben blocken, den Tritt mit dem Unterarm abfangen, kontern."],
+["au so gz:c","Beides abwehren und kontern, solange er auf einem Bein steht."],
+["zu gz:c","Weit zurück und kontern, wenn das Bein landet."],
+["zu mw:c","Beides vorbeilassen und mit dem gleichen Tritt antworten."],
+["tn uu gz:c","Den Stoß nur wischen, dann ist der Arm schneller unten."],
+["ab gz:c","Beim Stoß das vordere Bein fegen, der Tritt fällt aus."],
+["da+gz:c","In den Stoß hinein treffen, bevor der Tritt kommt."],
+["da+ma:c","Mit dem vorderen Bein auf Abstand halten."],
+["au sk nw gz:c","Stoß blocken, Bein aufnehmen, werfen, abschließen."]]]
 ].map(a=>({id:a[0],n:a[1],d:a[2],g:a[3],k:a[4],c:a[5].map(([s,h],i)=>{
  const t=s.split(" ").map(x=>x.split("+").map(y=>y.split(":")));
  const f=t.flat(),l=f[f.length-1];
- return{t,h,i,b:Math.max(...f.map(x=>T[x[0]][1])),e:f.slice(0,-1).some(x=>x[0]=="ab"||x[0]=="nw")?"Abschluss am Boden":l[1]=="j"?"Abschluss zum Kopf":"Abschluss zum Rumpf"}})}));
+ return{t,h,i,b:Math.max(...f.map(x=>T[x[0]][1])),e:f.slice(0,-1).some(x=>x[0]=="ab"||x[0]=="nw")?"Abschluss am Boden":l[1]=="g"?"Abschluss zum Bein":l[1]=="j"?"Abschluss zum Kopf":"Abschluss zum Rumpf"}})}));
 const $=i=>document.getElementById(i);
 const N=s=>s.toLowerCase().replace(/ß/g,"ss").normalize("NFD").replace(/[^a-z]/g,"").replace(/tsuki|tzuki/g,"zuki");
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!=b[j-1]));p=q}return p[b.length]};
 const words=a=>[a.n,a.n.replace(/ (jodan|chudan|Kekomi)$/,""),...a.k.split(",")].map(N);
 const search=s=>{const q=N(s);if(!q)return A;
  const all=s.split(/[\s,+-]+/).map(N).filter(Boolean);
- let r=A.filter(a=>words(a).some(w=>w.startsWith(q)));
+ const genau=a=>words(a).includes(q);
+ let r=A.filter(a=>words(a).some(w=>w.startsWith(q))).sort((x,y)=>genau(y)-genau(x));
  if(!r.length)r=A.filter(a=>{const w=words(a).join(" ");return all.every(x=>w.includes(x))});
  if(!r.length&&q.length>3)r=A.filter(a=>words(a).some(w=>w.length>3&&lev(q,w)<=(q.length>6?2:1)));
  return r};
@@ -244,10 +543,17 @@ let st={a:"mae-geri",b:6};
 try{Object.assign(st,JSON.parse(localStorage.konter||"{}"))}catch{}
 const ok=id=>A.some(a=>a.id==id);
 const fromHash=()=>{const h=location.hash.slice(1);if(ok(h))st.a=h};
-const nm=x=>T[x[0]][0]+(x[1]?x[1]=="j"?" jodan":" chudan":"");
+const G={zuki:"Stöße",uchi:"Schläge",geri:"Tritte",kombi:"Kombis"};
+const nm=x=>`<button type="button" class="t" data-t="${x[0]}">${T[x[0]][0]}${T[x[0]][4]?"*":""}</button>`+(x[1]?{j:" jodan",c:" chudan",g:" gedan"}[x[1]]:"");
 const ol=c=>"<ol>"+c.t.map(b=>`<li><span>${b.map(nm).join(" + ")}</span></li>`).join("")+"</ol>";
 const takt=c=>c.t.length+(c.t.length==1?" Takt":" Takte");
-const chips=l=>{for(const g of["arm","bein"])$(g).innerHTML=l.filter(a=>a.g==g).map(a=>`<button type="button" data-a="${a.id}" aria-pressed="${a.id==st.a}">${a.n}</button>`).join("")};
+const chips=l=>{
+ const alle=l==A,g=A.find(a=>a.id==st.a).g;if(alle&&!G[tab])tab=g;
+ $("tabs").innerHTML=Object.entries(G).map(([k,n])=>`<button type="button" data-g="${k}" aria-pressed="${alle&&k==tab}">${n}</button>`).join("");
+ $("chips").innerHTML=(alle?A.filter(a=>a.g==tab):l).map(a=>`<button type="button" data-a="${a.id}" aria-pressed="${a.id==st.a}">${a.n}</button>`).join("")};
+let tab="";
+const lexikon=()=>{const l=Object.entries(T).filter(([,t])=>!$("nurStern").checked||t[4]).sort((x,y)=>x[1][1]-y[1][1]);
+ $("lex").innerHTML=l.map(([,t])=>`<div><dt>${t[0]}${t[4]?"*":""}</dt><dd>${t[3]}</dd><dd class="meta"><span class="g" style="background:${B[t[1]][2]}"></span>${B[t[1]][0]}, ${t[2]}</dd></div>`).join("")};
 function draw(){
  if(!ok(st.a))st.a="mae-geri";if(!B[st.b])st.b=6;
  const a=A.find(x=>x.id==st.a),so=a.c.filter(c=>c.b<=st.b).sort((x,y)=>x.t.length-y.t.length||x.i-y.i),z=so[0];
@@ -260,16 +566,22 @@ function draw(){
  document.querySelectorAll(".row button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.a==st.a));
  try{localStorage.konter=JSON.stringify(st)}catch{}
 }
-const show=()=>{for(const g of["arm","bein"]){const r=$(g),b=r.querySelector("[aria-pressed=true]");if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-16}};
-function pick(id){st.a=id;$("suche").value="";$("msg").textContent="";chips(A);draw();show();if(location.hash.slice(1)!=id)location.hash=id}
+const show=()=>{const r=$("chips"),b=r.querySelector("[aria-pressed=true]");r.scrollLeft=b?b.offsetLeft-r.offsetLeft-16:0};
+function pick(id){st.a=id;$("suche").value="";$("msg").textContent="";tab="";chips(A);draw();show();if(location.hash.slice(1)!=id)location.hash=id}
 $("gurt").innerHTML=B.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join("");
 $("gurt").addEventListener("change",e=>{st.b=+e.target.value;draw()});
-document.querySelector("header").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)pick(b.dataset.a)});
+document.querySelector("header").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)pick(b.dataset.a);
+ const t=e.target.closest("[data-g]");if(t){tab=t.dataset.g;$("suche").value="";$("msg").textContent="";chips(A);show();$("tabs").querySelector(`[data-g=${tab}]`).focus()}});
+document.querySelector("main").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=T[b.dataset.t];
+ $("infoName").textContent=t[0]+(t[4]?"*":"");$("infoGurt").textContent=`${B[t[1]][0]}, ${t[2]}`;$("infoText").textContent=t[3];$("info").showModal()});
+$("info").addEventListener("click",e=>{if(e.target==$("info"))$("info").close()});
+$("nurStern").addEventListener("change",lexikon);
+$("lexTitel").textContent=`Alle ${Object.keys(T).length} Kontertechniken`;lexikon();
 $("zufall").addEventListener("click",()=>{const l=A.filter(a=>a.id!=st.a);pick(l[Math.floor(Math.random()*l.length)].id)});
 $("suche").addEventListener("input",e=>{const v=e.target.value,q=N(v),l=search(v);chips(l);
- $("msg").textContent=l.length?"":defs.some(d=>q.length>3&&(d.startsWith(q)||q.includes(d)))?"Das ist eine Abwehr. Gib den Angriff ein, den du kontern willst.":"Kein Angriff gefunden. Versuch es mit dem japanischen oder deutschen Namen."});
+ $("msg").textContent=l.length?"":q.endsWith("uke")||defs.some(d=>q.length>3&&(d.startsWith(q)||q.includes(d)))?"Das ist eine Abwehr. Gib den Angriff ein, den du kontern willst. Erklärungen stehen unten bei den Kontertechniken.":"Kein Angriff gefunden. Versuch es mit dem japanischen oder deutschen Namen."});
 $("suche").addEventListener("keydown",e=>{if(e.key=="Enter"){const l=search(e.target.value);if(e.target.value&&l.length){pick(l[0].id);e.target.blur()}}});
-addEventListener("hashchange",()=>{const o=st.a;fromHash();if(o!=st.a){chips(A);draw();show()}});
+addEventListener("hashchange",()=>{const o=st.a;fromHash();if(o!=st.a){tab="";chips(A);draw();show()}});
 const start=d=>{if(d&&d.a)st={a:d.a,b:d.b};else fromHash();chips(A);draw();show();if(d&&d.q){$("suche").value=d.q;$("suche").dispatchEvent(new Event("input"))}};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({a:st.a,b:st.b,q:$("suche").value}));

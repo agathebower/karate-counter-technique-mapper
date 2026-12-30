@@ -19,9 +19,9 @@
 <div class="mitte">
 <a class="marke" href="#finder">
 <span class="kanji" lang="ja" title="Shotokan">松濤館</span>
-<!-- Platz für das Tiger-Emblem: <img class="tiger" src="img/tiger.svg" alt=""> -->
+<img class="tiger" src="img/tiger.svg" alt="" width="68" height="68">
 <span class="kanji" lang="ja" title="Karate-Techniken">空手技法</span>
-<span class="name"><b>Karate Konter-Finder</b><small>Karate Technik Mapper</small></span>
+<span class="name"><b>Karate <span>Konter-Finder</span></b><small>Karate Technik Mapper</small></span>
 </a>
 <nav aria-label="Bereiche"><a href="#finder">Finder</a><a href="#techniken">Techniken</a><a href="#erklaerungen">Erklärungen</a></nav>
 </div>
@@ -34,14 +34,15 @@
 <p class="claim">Richtige Technik. Zur richtigen Zeit.</p>
 <p>Wähle einen Angriff und finde die passenden Kontertechniken – nach Gürtelgrad sortiert.</p>
 </div>
-<div class="bild" aria-hidden="true"><img src="img/berge.svg" alt="" width="900" height="540"><span class="kanji" lang="ja">松濤館</span></div>
 </div>
+<img class="bild" src="img/karateka.webp" alt="Karateka mit Schwarzgurt im tiefen Stand beim Fauststoß, dahinter eine rote Sonne und Kiefern in Tusche" width="1192" height="449">
+<div class="rand" aria-hidden="true"><span class="kanji" lang="ja">空手技法</span><small>Karate<br>Technik<br>Mapper</small></div>
 </div>
 <section class="mitte" id="finder" aria-label="Konter finden">
 <form id="form" role="search">
 <div class="felder">
-<div class="feld weit"><label for="suche">Angriff</label><input id="suche" type="search" autocomplete="off" placeholder="z. B. Mae-Geri"></div>
-<div class="feld"><label for="gurt">Konter zeigen bis</label><select id="gurt"></select></div>
+<div class="feld faust"><label for="suche">Angriff</label><input id="suche" type="search" autocomplete="off" placeholder="z. B. Mae-Geri"></div>
+<div class="feld gurtwahl"><label for="gurt">Konter zeigen bis</label><select id="gurt"></select></div>
 <button id="zufall" type="button"><svg aria-hidden="true"><use href="#i-zufall"/></svg>Zufall</button>
 <button id="los"><svg aria-hidden="true"><use href="#i-suche"/></svg>Konter finden</button>
 </div>

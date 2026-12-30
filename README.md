@@ -56,7 +56,7 @@ docker compose up -d
 - `site/daten.js`: die Listen `A` (Angriffe mit ihren Kontern), `T` (Kontertechniken mit Gürtel, Herkunft und Beschreibung) und `B` (Gürtel). In einem Konter trennt ein Leerzeichen die Takte, `+` verbindet Gleichzeitiges, und `:j`, `:c` oder `:g` steht für jodan, chudan oder gedan.
 - `site/app.js`: Suche, Filter, Sortierung und Anzeige.
 - `site/fonts/`: Montserrat für den Text und Yuji Boku für die Kanji, lokal ausgeliefert, Lizenzen liegen bei. Yuji Boku enthält nur die sieben verwendeten Zeichen 松濤館空手技法.
-- `site/img/`: Papierstruktur, Berge mit Sonne und Pinselstrich.
+- `site/img/`: Tiger-Emblem, Hero-Bild, Symbole der Suchleiste, Papierstruktur und Pinselstriche.
 - `Dockerfile`, `sws.toml`: Auslieferung mit [Static Web Server](https://static-web-server.net) auf Port 9091.
 
 ## Sicherheit

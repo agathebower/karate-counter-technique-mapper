@@ -65,7 +65,7 @@ $("form").addEventListener("submit",e=>{e.preventDefault();const v=$("suche").va
 addEventListener("hashchange",()=>{const o=st.a;fromHash();if(o!=st.a){tab="";chips(A);draw();show()}});
 const nav=[...document.querySelectorAll("nav a")];
 nav.forEach(l=>l.addEventListener("click",()=>{if(l.hash=="#techniken")$("lexikon").open=true}));
-const aktiv=()=>{let n=nav[0];for(const l of nav)if($(l.hash.slice(1)).getBoundingClientRect().top<innerHeight*.4)n=l;
+const aktiv=()=>{document.body.classList.toggle("gescrollt",scrollY>8);let n=nav[0];for(const l of nav)if($(l.hash.slice(1)).getBoundingClientRect().top<innerHeight*.4)n=l;
  if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)n=nav[nav.length-1];
  nav.forEach(l=>l==n?l.setAttribute("aria-current","true"):l.removeAttribute("aria-current"))};
 addEventListener("scroll",aktiv,{passive:true});addEventListener("resize",aktiv);

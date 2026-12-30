@@ -29,9 +29,8 @@ header .mitte{display:flex;align-items:center;gap:12px clamp(28px,5vw,72px);min-
 .marke .kanji{font-size:19px}
 .tiger{display:block;width:68px;height:68px}
 .name{border-left:1px solid var(--ink);padding-left:16px;line-height:1.15}
-.name b{display:block;font-weight:800;font-size:18px;text-transform:uppercase}
+.name b{display:block;font-weight:800;font-size:15px;text-transform:uppercase}
 .name b span{display:block;color:var(--rot);white-space:nowrap}
-.name small{font-size:12px;font-weight:600;color:var(--leise)}
 nav{display:flex;gap:28px}
 nav a{display:flex;align-items:center;min-height:44px;font-weight:600;font-size:15px;text-decoration:none;box-shadow:inset 0 -2px #0000;transition:box-shadow .18s,color .18s}
 nav a:hover,nav [aria-current]{color:var(--rot)}
@@ -40,16 +39,15 @@ nav [aria-current]{box-shadow:inset 0 -2px var(--rot)}
 /* Hero: Bild multipliziert sich in den Papiergrund, Unterkante liegt an der Suchleiste */
 .hero{position:relative;overflow:clip;margin-top:-89px;padding-top:89px;isolation:isolate;background:var(--papier) url(img/papier.png);--w:min(88vw,1192px)}
 .wort{padding-block:36px 96px;min-height:calc(var(--w)*.377 - 41px)}
-h1{font-weight:800;font-size:clamp(38px,5.9vw,72px);line-height:1;text-transform:uppercase}
-h1 span{display:block;color:var(--rot);white-space:nowrap}
-.claim{margin-top:18px;font-weight:700;font-size:15px;letter-spacing:.09em;text-transform:uppercase}
+h1 img{display:block;width:min(100%,49vw,650px);height:auto}
+.claim{margin-top:24px;font-weight:700;font-size:15px;letter-spacing:.09em;text-transform:uppercase}
 .claim::after{content:"";display:block;width:72px;height:4px;margin-top:12px;background:var(--rot)}
 .claim+p{margin-top:14px;font-size:18px;max-width:42ch}
 .bild{position:absolute;z-index:-1;right:-5vw;bottom:36px;width:var(--w);height:auto;mix-blend-mode:multiply;--m:linear-gradient(90deg,#0000,#0006 36%,#000 47%),linear-gradient(#0000,#000 4% 93%,#0000);-webkit-mask:var(--m);-webkit-mask-composite:source-in;mask:var(--m);mask-composite:intersect}
 .rand{display:none}
 @media(min-width:1400px){
   .mitte{width:min(100% - 120px,1360px)}
-  .name small,.tiger~.kanji{display:none}
+  .tiger~.kanji{display:none}
   .bild{right:max(0px,50vw - 960px);--m:linear-gradient(90deg,#0000,#000 14% 95%,#0000),linear-gradient(#0000,#000 4% 93%,#0000)}
   .rand{position:absolute;top:36px;right:max(20px,50vw - 940px);display:flex;flex-direction:column;align-items:center;gap:20px;border-left:1px solid var(--ink);padding:14px 0 0 16px;text-align:center}
   .rand .kanji{font-size:44px}
@@ -193,11 +191,12 @@ dialog button:hover{background:#9c181d}
   .gescrollt header{background:none;border-color:#0000}
   header .mitte{flex-direction:column;align-items:stretch;gap:0;padding-top:12px}
   .marke{gap:10px}.marke .kanji{font-size:17px}.tiger{width:58px;height:58px}
-  .name b{font-size:16px}
+  .name b{font-size:14px}
   nav{justify-content:space-between;gap:8px}
   .hero{margin-top:0;padding-top:0;--w:560px}
   .wort{padding-block:18px 232px;min-height:0}
-  .claim{margin-top:14px}
+  h1 img{width:100%;max-width:440px}
+  .claim{margin-top:20px}
   .claim+p{max-width:none}
   .bild{right:calc(50vw - 260px);--m:linear-gradient(90deg,#0000,#000 14%),linear-gradient(#0000,#000 4% 93%,#0000)}
   #form{border-radius:16px;padding:18px 16px 12px}

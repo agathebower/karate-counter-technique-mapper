@@ -1,4 +1,4 @@
-// Alle Daten des Konter-Finders. In einem Konter trennt ein Leerzeichen die Takte, + verbindet Gleichzeitiges,
+// Alle Daten des Karate Counter Technique Mappers. In einem Konter trennt ein Leerzeichen die Takte, + verbindet Gleichzeitiges,
 // :j, :c und :g stehen für jodan, chudan und gedan.
 // Gürtel: Name, Kyu/Dan, Farbe, Schriftfarbe auf der Farbe
 const B=[["Weißgurt","9. Kyu","#fbfaf7","#161616"],["Gelbgurt","8. Kyu","#ffd52e","#161616"],["Orangegurt","7. Kyu","#f58a1f","#161616"],["Grüngurt","6. Kyu","#1f7d3f","#fff"],["Violettgurt","5. und 4. Kyu","#6a3aa0","#fff"],["Braungurt","3. bis 1. Kyu","#66401f","#fff"],["Schwarzgurt","ab 1. Dan","#0c0c0c","#fff"]];
